@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hospital Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f7f9fc;
+      color: #333;
+    }
+    h2 {
+      border-bottom: 2px solid #007BFF;
+      padding-bottom: 5px;
+      margin-bottom: 15px;
+      color: #007BFF;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      margin-bottom: 40px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 6px;
+    }
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+    }
+    input[type="text"],
+    input[type="datetime-local"],
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      resize: vertical;
+    }
+    textarea {
+      min-height: 80px;
+    }
+    input[type="submit"] {
+      margin-top: 20px;
+      background: #007BFF;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    input[type="submit"]:hover {
+      background: #0056b3;
+    }
+    .message {
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .success {
+      color: green;
+    }
+    .error {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Patient Registration</h2>
+  <form id="patient-registration-form">
+    <label for="patient-name">Name:</label>
+    <input type="text" id="patient-name" name="name" required />
+
+    <label for="patient-contact-info">Contact Info:</label>
+    <input type="text" id="patient-contact-info" name="contactInfo" required />
+
+    <label for="patient-medical-record">Medical Record:</label>
+    <textarea id="patient-medical-record" name="medicalRecord"></textarea>
+
+    <input type="submit" value="Register Patient" />
+    <div id="patient-message" class="message"></div>
+  </form>
+
+  <h2>Doctor Registration</h2>
+  <form id="doctor-registration-form">
+    <label for="doctor-name">Name:</label>
+    <input type="text" id="doctor-name" name="name" required />
+
+    <label for="doctor-specialty">Specialty:</label>
+    <input type="text" id="doctor-specialty" name="specialty" required />
+
+    <label for="doctor-schedule">Schedule:</label>
+    <textarea id="doctor-schedule" name="schedule"></textarea>
+
+    <input type="submit" value="Register Doctor" />
+    <div id="doctor-message" class="message"></div>
+  </form>
+
+  <h2>Appointment Booking</h2>
+  <form id="appointment-booking-form">
+    <label for="patient-id">Patient ID:</label>
+    <input type="text" id="patient-id" name="patientId" required />
+
+    <label for="doctor-id">Doctor ID:</label>
+    <input type="text" id="doctor-id" name="doctorId" required />
+
+    <label for="date-and-time">Date and Time:</label>
+    <input type="datetime-local" id="date-and-time" name="dateAndTime" required />
+
+    <input type="submit" value="Book Appointment" />
+    <div id="appointment-message" class="message"></div>
+  </form>
+
+  <script>
+    // Helper function to display messages
+    function showMessage(elementId, message, isSuccess) {
+      const el = document.getElementById(elementId);
+      el.textContent = message;
+      el.className = 'message ' + (isSuccess ? 'success' : 'error');
+    }
+
+    // Patient Registration
+    document.getElementById('patient-registration-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      showMessage('patient-message', '', false);
+      const name = e.target['name'].value.trim();
+      const contactInfo = e.target['contactInfo'].value.trim();
+      const medicalRecord = e.target['medicalRecord'].value.trim();
+
+      try {
+        const res = await fetch('/register-patient', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, contactInfo, medicalRecord }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showMessage('patient-message', data.message, true);
+          e.target.reset();
+        } else {
+          showMessage('patient-message', data.message || 'Error registering patient', false);
+        }
+      } catch (err) {
+        showMessage('patient-message', 'Network error', false);
+        console.error(err);
+      }
+    });
+
+    // Doctor Registration
+    document.getElementById('doctor-registration-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      showMessage('doctor-message', '', false);
+      const name = e.target['name'].value.trim();
+      const specialty = e.target['specialty'].value.trim();
+      const schedule = e.target['schedule'].value.trim();
+
+      try {
+        const res = await fetch('/register-doctor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, specialty, schedule }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showMessage('doctor-message', data.message, true);
+          e.target.reset();
+        } else {
+          showMessage('doctor-message', data.message || 'Error registering doctor', false);
+        }
+      } catch (err) {
+        showMessage('doctor-message', 'Network error', false);
+        console.error(err);
+      }
+    });
+
+    // Appointment Booking
+    document.getElementById('appointment-booking-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      showMessage('appointment-message', '', false);
+      const patientId = e.target['patientId'].value.trim();
+      const doctorId = e.target['doctorId'].value.trim();
+      const dateAndTime = e.target['dateAndTime'].value;
+
+      try {
+        const res = await fetch('/book-appointment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ patientId, doctorId, dateAndTime }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showMessage('appointment-message', data.message, true);
+          e.target.reset();
+        } else {
+          showMessage('appointment-message', data.message || 'Error booking appointment', false);
+        }
+      } catch (err) {
+        showMessage('appointment-message', 'Network error', false);
+        console.error(err);
+      }
+    });
+  </script>
+
+</body>
+</html>
+s
